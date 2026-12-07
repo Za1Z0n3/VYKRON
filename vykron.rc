@@ -1,0 +1,5 @@
+#include "resource.h"
+
+// Both icons ship inside the exe; the player swaps them at runtime to match the active theme.
+IDI_APP_ICON_LIGHT ICON "VYKRON_light.ico"
+IDI_APP_ICON_DARK ICON "VYKRON_dark.ico"

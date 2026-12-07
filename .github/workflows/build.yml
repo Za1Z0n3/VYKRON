@@ -1,0 +1,69 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Fetch FFmpeg shared build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "ffmpeg-full-shared.7z"
+          Invoke-WebRequest "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full-shared.7z" -OutFile $archive
+          $unpacked = Join-Path $env:RUNNER_TEMP "ffmpeg-unpacked"
+          Remove-Item $unpacked -Recurse -Force -ErrorAction SilentlyContinue
+          & 7z x $archive "-o$unpacked" -y | Out-Null
+          $root = Get-ChildItem $unpacked -Directory | Select-Object -First 1
+          $dest = Join-Path $env:RUNNER_TEMP "ffmpeg"
+          Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory $dest | Out-Null
+          Copy-Item (Join-Path $root.FullName "include") $dest -Recurse
+          Copy-Item (Join-Path $root.FullName "lib") $dest -Recurse
+          Copy-Item (Join-Path $root.FullName "bin") $dest -Recurse
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build -A x64 -DFFMPEG_ROOT="$env:RUNNER_TEMP/ffmpeg" -DVYK_NO_VK=ON
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Check release requirements
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "build/Release/vykron.exe"
+          if (!(Test-Path $exe)) { throw "vykron.exe was not built" }
+          $deps = & dumpbin /dependents $exe
+          if ($deps -match 'VCRUNTIME|MSVCP') { throw "MSVC runtime is not static" }
+          $machine = (& dumpbin /headers $exe | Select-String 'machine \(x64\)')
+          if (!$machine) { throw "vykron.exe is not x64" }
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = "build/Release"
+          Remove-Item "$out/ffplay.exe", "$out/ffprobe.exe", "$out/settings.json" -Force -ErrorAction SilentlyContinue
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md, README.md, BUILDING.md, CHANGELOG.md $out -Force
+          Copy-Item licenses $out -Recurse -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VYKRON-windows-x64
+          path: build/Release
+          if-no-files-found: error

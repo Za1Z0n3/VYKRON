@@ -1,0 +1,15 @@
+.vs/
+build/
+bin/
+dist/
+*.rar
+*.zip
+*.dll
+*.exe
+*.ipch
+# Local build output and test media (not needed to build VYKRON)
+build_log.txt
+build*/
+test_media/
+test_media.*
+test_still.*
