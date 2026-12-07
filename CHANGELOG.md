@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 - 2026-11-07
+## v0.1.0 - 2026-12-07
 
 First packaged release. Early-prototype status: core playback is usable, but the format matrix
 and hardware coverage are limited to what is documented in the README.
@@ -21,6 +21,16 @@ and hardware coverage are limited to what is documented in the README.
 - Thumbnail previews, statistics overlay, screenshots, fullscreen, aspect/crop, zoom/pan,
   deinterlace, sharpen/denoise, ambient light, audio EQ and visualization.
 - Searchable settings UI, profiles, configurable key bindings and macros, live settings.
+
+### Interface
+
+- New interface in the colours of the app icon (cyan to blue to navy), shared by every window:
+  custom title bars, rounded fields and drop-downs, switches, sliders and gradient primary buttons.
+- Minimal line icons for the control bar and settings categories.
+- Redesigned settings window: category sidebar with icons, settings grouped on cards, inline
+  descriptions, switches instead of check boxes, and a thin custom scrollbar.
+- Equalizer, colour adjustments, cache, performance monitor, playlist, ambient light, macro
+  editor, transcode queue and the editors restyled to match; dark and light themes.
 
 ### Tools and diagnostics
 
